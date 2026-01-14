@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Эгэл үржих — A/B/Color</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 18px; }
+    .row { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+    .card { border:1px solid #ddd; border-radius:12px; padding:14px; }
+    label { font-size:14px; }
+    input[type="number"], select { padding:6px 8px; border-radius:10px; border:1px solid #ccc; }
+    .svgwrap { overflow:auto; border:1px dashed #bbb; border-radius:12px; padding:10px; background:white; }
+    .hint { color:#555; font-size:13px; line-height:1.4; margin-top: 8px; }
+    .btn { padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#f7f7f7; cursor:pointer; }
+    .btn:hover { background:#efefef; }
+    code { background:#f4f4f4; padding:1px 5px; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <h2>Эгэл үржих — интерактив (A, B, color)</h2>
+
+  <div class="card">
+    <div class="row">
+      <label>A: <input id="a" type="number" value="32" /></label>
+      <label>B: <input id="b" type="number" value="56" /></label>
+
+      <label>color:
+        <select id="color_mode">
+          <option value="0" selected>0 — default</option>
+          <option value="1">1 — byA marker</option>
+          <option value="2">2 — byA color</option>
+          <option value="3">3 — checker</option>
+        </select>
+      </label>
+
+      <button class="btn" id="renderBtn">Render</button>
+    </div>
+
+    <p class="hint">
+      Бусад бүх тохиргоо (add=egel, grid, marks, carry, unit, өнгөний жагсаалт гэх мэт) нь <b>default</b>-оороо ажиллана.
+      (Одоогийн default: <code>add=egel</code>, grid/marks/carry = ON, unit=56)
+    </p>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="svgwrap" id="out">Loading…</div>
+  </div>
+
+  <p class="hint">
+    Ажиллуулах: <code>pip install fastapi uvicorn</code> дараа нь <code>uvicorn app:app --reload</code>.
+  </p>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function params() {
+    // Minimal UI: A, B, color only.
+    // Everything else uses defaults in backend (or explicit defaults here).
+    return new URLSearchParams({
+      a: $("a").value,
+      b: $("b").value,
+      color_mode: $("color_mode").value,
+
+      // keep Lua-engine-like defaults explicit for stability:
+      add_mode: "egel",
+      show_grid: "true",
+      show_marks: "true",
+      show_carry: "true",
+      unit: "56",
+      carry_scale: "1.0",
+      mark_len_factor: "0.70",
+      mark_stack_step: "0.08",
+      // optional color lists left blank -> engine palette
+      Acolors: "",
+      Ccolors: "red,blue"
+    });
+  }
+
+  async function render() {
+    const qs = params().toString();
+    const res = await fetch(`/render?${qs}`);
+    const svg = await res.text();
+    $("out").innerHTML = svg;
+  }
+
+  $("renderBtn").addEventListener("click", render);
+  $("color_mode").addEventListener("change", render);
+  ["a","b"].forEach(id => $(id).addEventListener("keydown", (e)=>{ if(e.key==="Enter") render(); }));
+
+  render();
+</script>
+</body>
+</html>

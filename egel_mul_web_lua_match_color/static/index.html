@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Эгэл үржих — Lua-г яг дуурайх Web (Color=0/1/2/3)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 18px; }
+    .row { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+    .card { border:1px solid #ddd; border-radius:12px; padding:14px; }
+    label { font-size:14px; }
+    input[type="number"], select, input[type="text"] { padding:6px 8px; border-radius:10px; border:1px solid #ccc; }
+    input[type="range"] { width: 220px; }
+    .svgwrap { overflow:auto; border:1px dashed #bbb; border-radius:12px; padding:10px; background:white; }
+    .hint { color:#555; font-size:13px; line-height:1.4; }
+    .btn { padding:8px 10px; border-radius:10px; border:1px solid #ccc; background:#f7f7f7; cursor:pointer; }
+    .btn:hover { background:#efefef; }
+    code { background:#f4f4f4; padding:1px 5px; border-radius:6px; }
+    .small { font-size: 12px; color:#666; }
+  </style>
+</head>
+<body>
+  <h2>Эгэл үржих — Web MVP (LuaLaTeX Engine-ийг 1:1 дуурайлгана)</h2>
+  <p class="hint">
+    Одоо <b>Lua engine-ийн color=0/1/2/3</b> горимууд интерактив боллоо:
+    <br/>• <b>0</b>: цул хар
+    • <b>1</b>: byA MARKER (A цифр + тухайн A-аас үүссэн блок дээр marker)
+    • <b>2</b>: byA COLOR (A цифр + тухайн блокын цифрүүд өнгөт)
+    • <b>3</b>: CHECKER COLOR (блокын цифрүүд 2 өнгөөр шатрын алаглана)
+  </p>
+
+  <div class="card">
+    <div class="row">
+      <label>A: <input id="a" type="number" value="32" /></label>
+      <label>B: <input id="b" type="number" value="56" /></label>
+
+      <label>add:
+        <select id="add_mode">
+          <option value="egel" selected>egel</option>
+          <option value="plain">plain</option>
+        </select>
+      </label>
+
+      <label><input id="show_grid" type="checkbox" checked /> Grid</label>
+      <label><input id="show_marks" type="checkbox" checked /> Арвын зураас</label>
+      <label><input id="show_carry" type="checkbox" checked /> Carry мөр</label>
+
+      <button class="btn" id="renderBtn">Render</button>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <label>color:
+        <select id="color_mode">
+          <option value="0" selected>0 — default</option>
+          <option value="1">1 — byA marker</option>
+          <option value="2">2 — byA color</option>
+          <option value="3">3 — checker</option>
+        </select>
+      </label>
+
+      <label>Acolors (units→...):
+        <input id="Acolors" type="text" size="28" placeholder="red,blue,green!60!black,..." />
+        <div class="small">хоосон байвал Lua palette автоматаар</div>
+      </label>
+
+      <label>Ccolors (2 өнгө):
+        <input id="Ccolors" type="text" size="16" value="red,blue" />
+        <div class="small">color=3-д</div>
+      </label>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <label>Нүд (unit):
+        <input id="unit" type="range" min="28" max="96" value="56" />
+        <span id="unitv">56</span>
+      </label>
+
+      <label>Carry хэмжээ:
+        <input id="carry_scale" type="range" min="0.6" max="2.5" step="0.1" value="1.0" />
+        <span id="csv">1.0</span>
+      </label>
+
+      <label>Зураас урт (factor):
+        <input id="mark_len_factor" type="range" min="0.3" max="1.0" step="0.02" value="0.70" />
+        <span id="mlv">0.70</span>
+      </label>
+
+      <label>Зураас давхар (step):
+        <input id="mark_stack_step" type="range" min="0.02" max="0.2" step="0.01" value="0.08" />
+        <span id="msv">0.08</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="svgwrap" id="out">Loading…</div>
+  </div>
+
+  <p class="hint">
+    Ажиллуулах: <code>pip install fastapi uvicorn</code> дараа нь <code>uvicorn app:app --reload</code>.
+  </p>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function params() {
+    return new URLSearchParams({
+      a: $("a").value,
+      b: $("b").value,
+      unit: $("unit").value,
+      add_mode: $("add_mode").value,
+      show_grid: $("show_grid").checked ? "true" : "false",
+      show_marks: $("show_marks").checked ? "true" : "false",
+      show_carry: $("show_carry").checked ? "true" : "false",
+      carry_scale: $("carry_scale").value,
+      mark_len_factor: $("mark_len_factor").value,
+      mark_stack_step: $("mark_stack_step").value,
+      color_mode: $("color_mode").value,
+      Acolors: $("Acolors").value,
+      Ccolors: $("Ccolors").value
+    });
+  }
+
+  async function render() {
+    const qs = params().toString();
+    const res = await fetch(`/render?${qs}`);
+    const svg = await res.text();
+    $("out").innerHTML = svg;
+  }
+
+  function bindRange(id, outId) {
+    $(id).addEventListener("input", () => { $(outId).textContent = $(id).value; });
+  }
+
+  bindRange("unit","unitv");
+  bindRange("carry_scale","csv");
+  bindRange("mark_len_factor","mlv");
+  bindRange("mark_stack_step","msv");
+
+  $("renderBtn").addEventListener("click", render);
+
+  ["add_mode","show_grid","show_marks","show_carry","color_mode"].forEach(id => $(id).addEventListener("change", render));
+  ["a","b","Acolors","Ccolors"].forEach(id => $(id).addEventListener("keydown", (e)=>{ if(e.key==="Enter") render(); }));
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Эгэл Үржих Тоглоом</title>
+  <style>
+    :root{
+      --bg1:#fff6d5;
+      --bg2:#e7f3ff;
+      --card:#ffffffcc;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --shadow: 0 12px 40px rgba(0,0,0,.12);
+      --round:18px;
+      --stroke:1px solid rgba(0,0,0,.08);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin: 0;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, var(--bg1), transparent 60%),
+                  radial-gradient(1100px 700px at 80% 20%, var(--bg2), transparent 55%),
+                  linear-gradient(135deg, #ffffff, #f7fbff);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* floating shapes */
+    .blob{
+      position: fixed; inset: auto;
+      width: 280px; height: 280px; border-radius: 999px;
+      filter: blur(0px);
+      opacity: .22;
+      z-index: -2;
+      animation: float 9s ease-in-out infinite;
+    }
+    .b1{ left:-80px; top:120px; background: radial-gradient(circle at 30% 30%, #ff4d6d, transparent 60%); }
+    .b2{ right:-90px; top:40px; background: radial-gradient(circle at 30% 30%, #00c2ff, transparent 60%); animation-delay: -3s;}
+    .b3{ left:30%; bottom:-120px; background: radial-gradient(circle at 30% 30%, #22c55e, transparent 60%); animation-delay: -6s;}
+    @keyframes float{
+      0%,100%{ transform: translateY(0) translateX(0) scale(1); }
+      50%{ transform: translateY(-18px) translateX(10px) scale(1.04); }
+    }
+
+    .wrap{ max-width: 1050px; margin: 18px auto 40px; padding: 0 14px; }
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap: wrap;
+      padding: 14px 16px;
+      border: var(--stroke);
+      border-radius: var(--round);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .title{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width: 46px; height: 46px; border-radius: 14px;
+      background: conic-gradient(from 180deg, #ff4d6d, #ffd60a, #22c55e, #00c2ff, #a855f7, #ff4d6d);
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      position: relative;
+    }
+    .logo:after{
+      content:"✦";
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      color: white; font-size: 22px; font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0,0,0,.22);
+    }
+    h1{ font-size: 20px; margin: 0; line-height: 1.2; }
+    .sub{ color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: var(--stroke);
+      background: #fff;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.08);
+      user-select:none;
+    }
+    .badge .dot{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34,197,94,.18);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 940px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: var(--stroke);
+      border-radius: var(--round);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      padding: 14px;
+    }
+
+    .sectionTitle{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sectionTitle h2{
+      font-size: 16px; margin: 0;
+      display:flex; gap:10px; align-items:center;
+    }
+    .sectionTitle .mini{
+      color: var(--muted); font-size: 12px;
+    }
+
+    .inputs{
+      display:grid;
+      grid-template-columns: 1fr 54px 1fr;
+      gap: 10px;
+      align-items:center;
+      margin-top: 10px;
+    }
+    .times{
+      text-align:center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #111827;
+      text-shadow: 0 2px 0 rgba(255,255,255,.7);
+    }
+
+    .numWrap{
+      background: #ffffff;
+      border: var(--stroke);
+      border-radius: 16px;
+      padding: 10px 10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.07);
+    }
+    .numLabel{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .numRow{ display:flex; gap:10px; align-items:center; }
+    input[type="number"]{
+      width: 100%;
+      font-size: 26px;
+      font-weight: 800;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #111827;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
+    .spinBtns{
+      display:flex; flex-direction: column; gap:6px;
+    }
+    .pill{
+      border: var(--stroke);
+      background: #fff;
+      border-radius: 12px;
+      padding: 6px 8px;
+      cursor:pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,.06);
+      font-weight: 800;
+      min-width: 44px;
+    }
+    .pill:active{ transform: translateY(1px); }
+
+    .colorRow{
+      display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .colorBtn{
+      display:flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: var(--stroke);
+      background: #fff;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.08);
+      user-select:none;
+      transition: transform .08s ease, box-shadow .18s ease;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .colorBtn:hover{ transform: translateY(-1px); box-shadow: 0 14px 30px rgba(0,0,0,.10); }
+    .colorBtn.active{
+      outline: 3px solid rgba(59,130,246,.22);
+      border-color: rgba(59,130,246,.25);
+    }
+    .swatch{
+      width: 18px; height: 18px; border-radius: 6px;
+      background: conic-gradient(from 180deg, #ff4d6d, #ffd60a, #22c55e, #00c2ff, #a855f7, #ff4d6d);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+    .swatch0{ background: #111827; }
+    .swatch1{ background: linear-gradient(135deg, rgba(255,77,109,.35), rgba(0,194,255,.35)); }
+    .swatch2{ background: linear-gradient(135deg, #ff4d6d, #00c2ff); }
+    .swatch3{ background: repeating-linear-gradient(45deg, #ff4d6d, #ff4d6d 6px, #00c2ff 6px, #00c2ff 12px); }
+
+    .actions{
+      display:flex; gap:10px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .btn{
+      border: none;
+      border-radius: 16px;
+      padding: 12px 14px;
+      cursor:pointer;
+      font-weight: 900;
+      letter-spacing: .2px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.12);
+      transition: transform .08s ease, box-shadow .18s ease;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, #ff4d6d, #00c2ff);
+      color: white;
+    }
+    .btn.ghost{
+      background: #ffffff;
+      border: var(--stroke);
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+    }
+
+    .result{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: var(--stroke);
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,.07);
+      margin-top: 12px;
+    }
+    .eq{
+      font-size: 18px;
+      font-weight: 900;
+      display:flex; align-items:center; gap:8px; flex-wrap: wrap;
+    }
+    .eq .big{
+      font-size: 22px;
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 6px 10px;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .tip{
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .svgwrap{
+      position: relative;
+      overflow: auto;
+      border-radius: var(--round);
+      border: 1px dashed rgba(0,0,0,.22);
+      padding: 10px;
+      background: white;
+      min-height: 260px;
+    }
+
+    /* confetti canvas */
+    #fx{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .footer{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="logo"></div>
+        <div>
+          <h1>Эгэл Үржих Тоглоом 🧠✨</h1>
+          <div class="sub">A, B тоогоо оруулаад “Render” дар — доорх зураг шууд амилна!</div>
+        </div>
+      </div>
+      <div class="badge"><span class="dot"></span> Lua engine-тэй яг адил дүрэм</div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: controls -->
+      <div class="card">
+        <div class="sectionTitle">
+          <h2>🎯 Тохируулга</h2>
+          <div class="mini">Зөвхөн A, B, color</div>
+        </div>
+
+        <div class="inputs">
+          <div class="numWrap">
+            <div class="numLabel">A (үржигдэх тоо)</div>
+            <div class="numRow">
+              <input id="a" type="number" value="32" inputmode="numeric" />
+              <div class="spinBtns">
+                <button class="pill" id="aUp" title="A + 1">＋</button>
+                <button class="pill" id="aDown" title="A - 1">－</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="times">×</div>
+
+          <div class="numWrap">
+            <div class="numLabel">B (үржүүлэгч тоо)</div>
+            <div class="numRow">
+              <input id="b" type="number" value="56" inputmode="numeric" />
+              <div class="spinBtns">
+                <button class="pill" id="bUp" title="B + 1">＋</button>
+                <button class="pill" id="bDown" title="B - 1">－</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sectionTitle" style="margin-top:14px;">
+          <h2>🎨 Өнгө (color)</h2>
+          <div class="mini">0/1/2/3</div>
+        </div>
+
+        <div class="colorRow" id="colorRow">
+          <div class="colorBtn active" data-v="0"><span class="swatch swatch0"></span>0 — default</div>
+          <div class="colorBtn" data-v="1"><span class="swatch swatch1"></span>1 — marker</div>
+          <div class="colorBtn" data-v="2"><span class="swatch swatch2"></span>2 — byA color</div>
+          <div class="colorBtn" data-v="3"><span class="swatch swatch3"></span>3 — checker</div>
+          <select id="color_mode" style="display:none;">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="renderBtn">🚀 Render</button>
+          <button class="btn ghost" id="randomBtn">🎲 Санамсаргүй</button>
+          <button class="btn ghost" id="exampleBtn">⭐ Жишээ (32×56)</button>
+        </div>
+
+        <div class="result">
+          <div class="eq" id="eqText">
+            <span class="big">32</span><span>×</span><span class="big">56</span><span>=</span><span class="big">1792</span>
+          </div>
+          <div class="tip">Дараа нь зураг дээр “эгэл” дүрслэлээр хараарай 👇</div>
+        </div>
+
+        <div class="footer">
+          ✦ Зураглал: LuaLaTeX engine-ийн байрлал/логик (A↗, B↘, блок, арвын зураас, carry мөр) — web дээр SVG.
+          <br/>✦ Тохиргоо нь зөвхөн A, B, color. Бусад нь default (add=egel, grid/marks/carry ON).
+        </div>
+      </div>
+
+      <!-- Right: output -->
+      <div class="card">
+        <div class="sectionTitle">
+          <h2>🧩 Зураглал</h2>
+          <div class="mini">“Эгэл үржих” дүрслэл</div>
+        </div>
+        <div class="svgwrap" id="outWrap">
+          <canvas id="fx"></canvas>
+          <div id="out">Loading…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function clampInt(v, lo, hi){
+    v = Number.isFinite(v) ? v : lo;
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function bigMul(a, b){
+    // Use BigInt for safe multiplication
+    try{
+      const A = BigInt(String(a));
+      const B = BigInt(String(b));
+      return (A * B).toString();
+    }catch(_){
+      return "?";
+    }
+  }
+
+  function updateEq(){
+    const a = $("a").value || "0";
+    const b = $("b").value || "0";
+    const r = bigMul(a, b);
+    $("eqText").innerHTML = `<span class="big">${a}</span><span>×</span><span class="big">${b}</span><span>=</span><span class="big">${r}</span>`;
+  }
+
+  function setColorMode(v){
+    $("color_mode").value = String(v);
+    // active UI
+    document.querySelectorAll(".colorBtn").forEach(btn=>{
+      btn.classList.toggle("active", btn.dataset.v === String(v));
+    });
+  }
+
+  function params() {
+    // Minimal interactive params: A, B, color only.
+    // Everything else uses defaults aligned with Lua engine.
+    return new URLSearchParams({
+      a: $("a").value,
+      b: $("b").value,
+      color_mode: $("color_mode").value,
+
+      add_mode: "egel",
+      show_grid: "true",
+      show_marks: "true",
+      show_carry: "true",
+      unit: "56",
+      carry_scale: "1.0",
+      mark_len_factor: "0.70",
+      mark_stack_step: "0.08",
+      Acolors: "",
+      Ccolors: "red,blue"
+    });
+  }
+
+  async function render(withFx=true) {
+    updateEq();
+    const qs = params().toString();
+    const res = await fetch(`/render?${qs}`);
+    const svg = await res.text();
+    $("out").innerHTML = svg;
+    if(withFx) confettiBurst();
+    fitFxCanvas();
+  }
+
+  // --- fun helpers ---
+  function randomAB(){
+    // kid-friendly: 2-digit × 2-digit (10..99)
+    const a = Math.floor(10 + Math.random()*90);
+    const b = Math.floor(10 + Math.random()*90);
+    $("a").value = a;
+    $("b").value = b;
+    updateEq();
+  }
+
+  // --- confetti ---
+  const conf = { pieces: [] };
+  function fitFxCanvas(){
+    const wrap = $("outWrap");
+    const c = $("fx");
+    const rect = wrap.getBoundingClientRect();
+    c.width = Math.max(320, Math.floor(rect.width));
+    c.height = Math.max(240, Math.floor(rect.height));
+  }
+  window.addEventListener("resize", ()=>{ fitFxCanvas(); });
+
+  function confettiBurst(){
+    fitFxCanvas();
+    const c = $("fx");
+    const ctx = c.getContext("2d");
+    const W = c.width, H = c.height;
+
+    conf.pieces = [];
+    const n = 80;
+    for(let i=0;i<n;i++){
+      conf.pieces.push({
+        x: W*0.5, y: H*0.15,
+        vx: (Math.random()-0.5)*6,
+        vy: (Math.random())*4 + 2,
+        r: Math.random()*6 + 3,
+        a: Math.random()*Math.PI*2,
+        va: (Math.random()-0.5)*0.4,
+        g: 0.10 + Math.random()*0.12,
+        life: 60 + Math.random()*30,
+        hue: Math.floor(Math.random()*360),
+      });
+    }
+
+    let t = 0;
+    function step(){
+      t++;
+      ctx.clearRect(0,0,W,H);
+      conf.pieces.forEach(p=>{
+        p.vy += p.g;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.a += p.va;
+        p.life -= 1;
+        const alpha = Math.max(0, Math.min(1, p.life/80));
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = `hsl(${p.hue} 90% 55%)`;
+        ctx.fillRect(-p.r, -p.r*0.5, p.r*2, p.r);
+        ctx.restore();
+      });
+      conf.pieces = conf.pieces.filter(p=>p.life>0 && p.y < H+30);
+      if(conf.pieces.length>0 && t<120){
+        requestAnimationFrame(step);
+      }else{
+        ctx.clearRect(0,0,W,H);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // --- bindings ---
+  $("renderBtn").addEventListener("click", ()=>render(true));
+  $("randomBtn").addEventListener("click", ()=>{ randomAB(); render(true); });
+  $("exampleBtn").addEventListener("click", ()=>{ $("a").value=32; $("b").value=56; setColorMode(0); render(true); });
+
+  // plus/minus
+  $("aUp").addEventListener("click", ()=>{ $("a").value = (parseInt($("a").value||"0",10)+1); render(false); });
+  $("aDown").addEventListener("click", ()=>{ $("a").value = (parseInt($("a").value||"0",10)-1); render(false); });
+  $("bUp").addEventListener("click", ()=>{ $("b").value = (parseInt($("b").value||"0",10)+1); render(false); });
+  $("bDown").addEventListener("click", ()=>{ $("b").value = (parseInt($("b").value||"0",10)-1); render(false); });
+
+  // color buttons
+  document.querySelectorAll(".colorBtn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      setColorMode(btn.dataset.v);
+      render(false);
+    });
+  });
+
+  // Enter key
+  ["a","b"].forEach(id => $(id).addEventListener("keydown", (e)=>{ if(e.key==="Enter") render(true); }));
+
+  // live update equation
+  ["a","b"].forEach(id => $(id).addEventListener("input", updateEq));
+
+  // initial
+  updateEq();
+  setColorMode(0);
+  render(false);
+</script>
+</body>
+</html>
